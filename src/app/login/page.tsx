@@ -1,17 +1,21 @@
 'use client';
 import { useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
+  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await login({ correo, password });
       alert('Inicio de sesión exitoso');
+      router.push('/');
+      
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : 'Error desconocido' );
     }
