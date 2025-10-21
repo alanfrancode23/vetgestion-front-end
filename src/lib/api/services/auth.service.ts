@@ -22,6 +22,7 @@ export interface AuthResponse {
   };
 }
 
+
 export class AuthApiService {
   private static TOKEN_KEY = 'vg360_token';
   private static USER_KEY = 'vg360_user';

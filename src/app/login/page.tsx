@@ -1,23 +1,18 @@
-'use client';
-import { useState } from 'react';
-import { useAuth } from '@/hooks/use-auth';
-import { useRouter } from 'next/navigation';
+"use client";
+import { useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function LoginPage() {
   const { login } = useAuth();
-  const [correo, setCorreo] = useState('');
-  const [password, setPassword] = useState('');
-  const router = useRouter();
+  const [correo, setCorreo] = useState("");
+  const [password, setPassword] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await login({ correo, password });
-      alert('Inicio de sesión exitoso');
-      router.push('/');
-      
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Error desconocido' );
+      alert(err instanceof Error ? err.message : "Error desconocido");
     }
   };
 
@@ -41,7 +36,10 @@ export default function LoginPage() {
           className="border p-2 w-full mb-4 rounded"
           required
         />
-        <button type="submit" className="bg-gray-500 text-white p-2 rounded w-full hover:bg-orange-600">
+        <button
+          type="submit"
+          className="bg-gray-500 text-white p-2 rounded w-full hover:bg-orange-600"
+        >
           Entrar
         </button>
       </form>

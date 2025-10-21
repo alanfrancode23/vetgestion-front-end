@@ -16,10 +16,46 @@ export function useAuth() {
   }, []);
 
   const login = async (credentials: LoginData) => {
-    const data = await AuthApiService.login(credentials);
+    try {
+      const response = await AuthApiService.login(credentials);
+
+    // Guardar estado de sesión
     setIsAuthenticated(true);
-    router.push('/dashboard');
-    return data;
+
+      // Obtener el rol del usuario autenticado
+      const rol = response.usuario.rol;
+
+      // Redirigir según el rol
+      switch (rol) {
+        case 'admin':
+          router.push('/admin/dashboard');
+          break;
+        case 'veterinario':
+          router.push('/veterinario/dashboard');
+          break;
+        case 'secretaria':
+          router.push('/secretaria/dashboard');
+          break;
+        default:
+          router.push('/');
+          break;
+      }
+
+      // Retorna el response por si necesitas usarlo en otra parte
+      return response;
+    } catch (error: unknown) {
+      console.error('Error en login:', error);
+      let message = 'Credenciales inválidas';
+      if (error instanceof Error) {
+        message = error.message || message;
+      } else if (error && typeof error === 'object' && 'response' in error) {
+        const err = error as { response?: { data?: { message?: string } } };
+        if (err.response?.data?.message) {
+          message = err.response.data.message;
+        }
+      }
+      throw new Error(message);
+    }
   };
 
   const register = async (data: RegisterData) => {
