@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import apiClient from '@/lib/api/config';
 import toast from 'react-hot-toast';
-import { useAuth } from '@/hooks/use-auth';
+import ToggleSwitch from "@/components/ToggleSwitch"; // 👈 importar
 
 interface Usuario {
   id: string;
@@ -13,20 +13,21 @@ interface Usuario {
 }
 
 export default function AdminDashboard() {
-  const { logout } = useAuth();
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Usuario | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // 📡 Cargar usuarios
+  // NEW: para desactivar el toggle mientras se actualiza
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+
   const fetchUsuarios = async () => {
     try {
-      const res = await apiClient.get('/usuarios');
+      const res = await apiClient.get("/usuarios");
       setUsuarios(res.data);
-    } catch (err) {
-      toast.error('Error al cargar usuarios');
+    } catch {
+      toast.error("Error al cargar usuarios");
     } finally {
       setLoading(false);
     }
@@ -36,63 +37,67 @@ export default function AdminDashboard() {
     fetchUsuarios();
   }, []);
 
-  // 🔁 Alternar estado (activo/inactivo)
+  // ✅ Toggle con loading por fila
   const toggleEstado = async (id: string, activo: boolean) => {
     try {
+      setTogglingId(id);
       await apiClient.patch(`/usuarios/${id}/estado`, { activo: !activo });
-      toast.success(`Usuario ${activo ? 'desactivado' : 'activado'} correctamente`);
-      fetchUsuarios();
+      toast.success(`Usuario ${activo ? "desactivado" : "activado"} correctamente`);
+      await fetchUsuarios();
     } catch {
-      toast.error('Error al cambiar estado del usuario');
+      toast.error("Error al cambiar estado del usuario");
+    } finally {
+      setTogglingId(null);
     }
   };
 
-  // ✏️ Guardar cambios del modal (editar)
   const handleUpdate = async () => {
     if (!selected) return;
     if (!selected.correo.trim()) {
-      toast.error('El correo no puede estar vacío');
+      toast.error("El correo no puede estar vacío");
       return;
     }
-
     setSaving(true);
     try {
       await apiClient.patch(`/usuarios/${selected.id}`, {
         correo: selected.correo,
         rol: selected.rol,
       });
-      toast.success('Usuario actualizado correctamente');
+      toast.success("Usuario actualizado correctamente");
       setShowModal(false);
-      fetchUsuarios();
+      await fetchUsuarios();
     } catch {
-      toast.error('Error al actualizar usuario');
+      toast.error("Error al actualizar usuario");
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading)
+  if (loading) {
     return (
       <div className="flex justify-center items-center h-screen">
         <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-gray-900"></div>
       </div>
     );
+  }
 
   return (
-    <div className="p-8 min-h-screen bg-gradient-to-b from-gray-50 to-gray-200">
-      <div className="flex justify-between items-center mb-8">
-          <h1 className="text-4xl font-extrabold text-gray-900 tracking-tight">
-            Panel de Administración
-          </h1>
-          <button
-            onClick={logout}
-            className="bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-lg shadow transition"
-          >
-            Cerrar sesión
-          </button>
-        </div>
+    <div className="p-8 min-h-screen bg-gradient-to-b from-gray-600 to-gray-200">
+      <div className="flex items-center justify-between mb-8">
+        <h1 className="text-4xl font-extrabold text-gray-900">Panel de Administración 🧭</h1>
 
-      {/* Tabla de usuarios */}
+        {/* 👉 Botón “Nuevo Usuario” */}
+        <button
+          onClick={() => {
+            setSelected(null); // por si abrimos luego para crear/editar
+            setShowModal(true);
+          }}
+          className="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-4 py-2 rounded-md"
+        >
+          Nuevo Usuario
+        </button>
+      </div>
+
       <div className="overflow-x-auto shadow-lg rounded-2xl bg-white">
         <table className="w-full border-collapse">
           <thead className="bg-gray-900 text-white">
@@ -107,23 +112,29 @@ export default function AdminDashboard() {
             {usuarios.map((u, index) => (
               <tr
                 key={u.id}
-                className={`border-b ${
-                  index % 2 === 0 ? 'bg-gray-50 text-gray-800' : 'bg-white text-gray-800'
-                } hover:bg-gray-300 transition`}
+                className={`border-b ${index % 2 === 0 ? "bg-gray-400" : "bg-gray-500"} hover:bg-gray-950 transition`}
               >
                 <td className="p-4">{u.correo}</td>
                 <td className="p-4 capitalize">{u.rol}</td>
-                <td className="p-4 text-center">
-                  <span
-                    className={`px-3 py-1 text-sm font-medium rounded-full ${
-                      u.activo
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-red-100 text-red-700'
-                    }`}
-                  >
-                    {u.activo ? 'Activo' : 'Inactivo'}
-                  </span>
+
+                {/* 🔁 Estado con chip + toggle */}
+                <td className="p-4">
+                  <div className="flex items-center justify-center gap-3">
+                    <span
+                      className={`px-3 py-1 text-sm font-medium rounded-full ${
+                        u.activo ? "bg-green-700 text-green-100" : "bg-red-100 text-red-700"
+                      }`}
+                    >
+                      {u.activo ? "Activo" : "Inactivo"}
+                    </span>
+                    <ToggleSwitch
+                      checked={u.activo}
+                      onChange={() => toggleEstado(u.id, u.activo)}
+                      disabled={togglingId === u.id}
+                    />
+                  </div>
                 </td>
+
                 <td className="p-4 text-center space-x-2">
                   <button
                     onClick={() => {
@@ -134,16 +145,6 @@ export default function AdminDashboard() {
                   >
                     Editar
                   </button>
-                  <button
-                    onClick={() => toggleEstado(u.id, u.activo)}
-                    className={`${
-                      u.activo
-                        ? 'bg-red-500 hover:bg-red-600'
-                        : 'bg-green-500 hover:bg-green-600'
-                    } text-white px-3 py-1.5 rounded-md transition`}
-                  >
-                    {u.activo ? 'Desactivar' : 'Activar'}
-                  </button>
                 </td>
               </tr>
             ))}
@@ -151,57 +152,116 @@ export default function AdminDashboard() {
         </table>
       </div>
 
-      {/* ✨ Modal de edición */}
-      {showModal && selected && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl p-6 w-96 shadow-2xl">
-            <h2 className="text-2xl font-semibold mb-4 text-gray-800 border-b pb-2">
-              Editar Usuario
-            </h2>
-
-            <label className="block mb-2 text-sm font-medium text-gray-700">
-              Correo electrónico
-            </label>
-            <input
-              type="email"
-              value={selected.correo}
-              onChange={(e) => setSelected({ ...selected, correo: e.target.value })}
-              className="border rounded w-full p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
-
-            <label className="block mb-2 text-sm font-medium text-gray-700">Rol</label>
-            <select
-              value={selected.rol}
-              onChange={(e) => setSelected({ ...selected, rol: e.target.value })}
-              className="border rounded w-full p-2 mb-6 focus:outline-none focus:ring-2 focus:ring-blue-400"
-            >
-              <option value="veterinario">Veterinario</option>
-              <option value="secretaria">Secretaria</option>
-              <option value="admin">Administrador</option>
-            </select>
-
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setShowModal(false)}
-                className="px-4 py-2 text-gray-600 hover:text-gray-900 transition"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={handleUpdate}
-                disabled={saving}
-                className={`px-5 py-2 rounded text-white ${
-                  saving
-                    ? 'bg-blue-300 cursor-not-allowed'
-                    : 'bg-blue-600 hover:bg-blue-700'
-                } transition`}
-              >
-                {saving ? 'Guardando...' : 'Guardar'}
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* ✨ Modal: reutilizamos uno para Editar y Crear (simple) */}
+      {showModal && (
+        <UserModal
+          initialUser={selected}
+          onClose={() => setShowModal(false)}
+          onSaved={async () => {
+            setShowModal(false);
+            await fetchUsuarios();
+          }}
+        />
       )}
+    </div>
+  );
+}
+
+/* ============ Modal Create/Edit ============ */
+function UserModal({
+  initialUser,
+  onClose,
+  onSaved,
+}: {
+  initialUser: { id?: string; correo: string; rol: string } | null;
+  onClose: () => void;
+  onSaved: () => Promise<void> | void;
+}) {
+  const isEdit = !!initialUser?.id;
+  const [correo, setCorreo] = useState(initialUser?.correo ?? "");
+  const [rol, setRol] = useState(initialUser?.rol ?? "veterinario");
+  const [password, setPassword] = useState(""); // solo se usa en crear
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async () => {
+    if (!correo.trim()) return toast.error("El correo es obligatorio");
+    if (!isEdit && !password.trim()) return toast.error("La contraseña es obligatoria");
+
+    try {
+      setSaving(true);
+      if (isEdit) {
+        await apiClient.patch(`/usuarios/${initialUser!.id}`, { correo, rol });
+        toast.success("Usuario actualizado");
+      } else {
+        await apiClient.post("/usuarios", { correo, password, rol });
+        toast.success("Usuario creado");
+      }
+      await onSaved();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message ?? "Error al guardar usuario");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl p-6 w-96 shadow-2xl">
+        <h2 className="text-2xl font-semibold mb-4 text-gray-800 border-b pb-2">
+          {isEdit ? "Editar Usuario" : "Nuevo Usuario"}
+        </h2>
+
+        <label className="block mb-2 text-sm font-medium text-gray-700">Correo</label>
+        <input
+          type="email"
+          value={correo}
+          onChange={(e) => setCorreo(e.target.value)}
+          className="border rounded w-full p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-orange-400"
+          placeholder="correo@vetgestion.cl"
+        />
+
+        <label className="block mb-2 text-sm font-medium text-gray-700">Rol</label>
+        <select
+          value={rol}
+          onChange={(e) => setRol(e.target.value)}
+          className="border rounded w-full p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-orange-400"
+        >
+          <option value="veterinario">Veterinario</option>
+          <option value="secretaria">Secretaria</option>
+          <option value="admin">Administrador</option>
+        </select>
+
+        {!isEdit && (
+          <>
+            <label className="block mb-2 text-sm font-medium text-gray-700">Contraseña</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="border rounded w-full p-2 mb-6 focus:outline-none focus:ring-2 focus:ring-orange-400"
+              placeholder="••••••••"
+            />
+          </>
+        )}
+
+        <div className="flex justify-end gap-3">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 text-gray-600 hover:text-gray-900 transition"
+          >
+            Cancelar
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className={`px-5 py-2 rounded text-white ${
+              saving ? "bg-orange-300 cursor-not-allowed" : "bg-orange-500 hover:bg-orange-600"
+            } transition`}
+          >
+            {saving ? "Guardando..." : isEdit ? "Guardar" : "Crear"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

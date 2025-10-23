@@ -37,7 +37,7 @@ export function useAuth() {
           router.push('/secretaria/dashboard');
           break;
         default:
-          router.push('/');
+          router.push('/login');
           break;
       }
 
