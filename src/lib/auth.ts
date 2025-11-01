@@ -1,4 +1,4 @@
-'use client';
+// 'use client';
 
 // Reexporta el servicio principal
 import { AuthApiService } from './api/services/auth.service';
