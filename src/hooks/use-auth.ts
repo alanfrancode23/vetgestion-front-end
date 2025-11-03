@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { AuthApiService, LoginData, RegisterData } from '@/lib/api/services/auth.service';
+import { AuthApiService, } from '@/lib/api/services/auth.service';
+import type { LoginData, RegisterData } from '@/lib/api/services/auth.service';
+import type { fr } from 'zod/locales';    
 
 export function useAuth() {
   const router = useRouter();

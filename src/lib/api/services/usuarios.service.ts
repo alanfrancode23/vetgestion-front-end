@@ -1,4 +1,4 @@
-import apiClient from "../../api/config";
+import apiClient from "../config";
 
 export interface Usuario {
   id: string;

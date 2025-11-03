@@ -1,23 +1,28 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const API_URL = "/api"; // o tu URL real
 
 const apiClient = axios.create({
   baseURL: API_URL,
-  timeout: 30000,
-  headers: { 'Content-Type': 'application/json' },
+  timeout: 30_000,
+  headers: { "Content-Type": "application/json" },
+  validateStatus: (s) => s >= 200 && s < 300,
 });
 
 apiClient.interceptors.request.use((config) => {
-  const token =
-    typeof window !== 'undefined'
-      ? localStorage.getItem('vg360_token')
-      : null;
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("vg360_token");
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+    // 👇 no mandes basura gigante
+    if (token && token.length > 0 && token.length < 2000) {
+      config.headers.Authorization = `Bearer ${token}`;
+    } else {
+      // si está corrupto, lo borramos
+      if (token && token.length >= 2000) {
+        localStorage.removeItem("vg360_token");
+      }
+    }
   }
-
   return config;
 });
 

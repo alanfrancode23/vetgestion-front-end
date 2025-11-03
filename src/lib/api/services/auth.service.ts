@@ -8,7 +8,7 @@ export interface LoginData {
 export interface RegisterData {
   correo: string;
   password: string;
-  rol: 'veterinario' | 'secretaria';
+  rol: 'veterinario' | 'secretaria' | 'admin' | 'tutor';
 }
 
 export interface AuthResponse {
