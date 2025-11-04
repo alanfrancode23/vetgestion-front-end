@@ -73,7 +73,7 @@ export default function LoginPage() {
             )}
           </button>
           <Link
-            href="/register"
+            href="/register/tutor"
             aria-label="Ir a la página de registro"
             className="w-full inline-flex items-center justify-center rounded-lg border border-indigo-600 px-3 py-2 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
           >

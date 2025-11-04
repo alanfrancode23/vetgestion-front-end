@@ -38,6 +38,9 @@ export function useAuth() {
         case 'secretaria':
           router.push('/secretaria/dashboard');
           break;
+        case 'tutor':
+          router.push('/tutor');
+          break;
         default:
           router.push('/login');
           break;

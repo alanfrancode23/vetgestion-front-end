@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTutores } from '@/hooks/use-tutores';
 import toast from 'react-hot-toast';
 
-export default function RegistrarTutor() {
+export default function RegistrarTutor() {// 🧠 Hook personalizado 
   const { registrarTutor, loading } = useTutores();
   const [form, setForm] = useState({
     tipo_identificacion: 'rut',
@@ -18,11 +18,11 @@ export default function RegistrarTutor() {
     fecha_nacimiento: '',
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {//
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => { // Evitar recarga de página
     e.preventDefault();
     try {
       await registrarTutor(form);

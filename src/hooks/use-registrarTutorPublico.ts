@@ -24,13 +24,27 @@ export function useRegistrarTutorPublico() {
   const registrar = async (data: PublicRegisterForm) => {
     setLoading(true);
     try {
-      // 1) crear usuario
-      await apiClient.post("/auth/register", {
+      // 1) ✅ Crear usuario tutor (endpoint público)
+      await apiClient.post("/auth/register/tutor", {
+        correo: data.correo,
+        password: data.password,
+        rol: "tutor",
+      });
+
+      // 2) 🔑 Hacer login automático para obtener token
+      const loginRes = await apiClient.post("/auth/login", {
         correo: data.correo,
         password: data.password,
       });
 
-      // 2) crear tutor
+      const { access_token, usuario } = loginRes.data;
+
+      // 3) 💾 Guardar token para que el interceptor lo use
+      localStorage.setItem("vg360_token", access_token);
+      localStorage.setItem("vg360_user", JSON.stringify(usuario));
+
+      // 4) ✅ Crear perfil de tutor (con autenticación)
+      // 👇 CAMBIO: /tutor → /tutores
       const res = await apiClient.post("/tutores", {
         tipo_identificacion: data.tipo_identificacion,
         nombre: data.nombre,
@@ -44,9 +58,12 @@ export function useRegistrarTutorPublico() {
         fecha_nacimiento: data.fecha_nacimiento,
       });
 
+      // 5) ✅ Usuario queda autenticado
       return res.data;
     } catch (err: any) {
-      // 👇 re-lanzamos el error completo para que el page lo pueda leer
+      // 🛑 Limpiar tokens si falla
+      localStorage.removeItem("vg360_token");
+      localStorage.removeItem("vg360_user");
       throw err;
     } finally {
       setLoading(false);
