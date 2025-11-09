@@ -3,11 +3,12 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
-import { LogOut, UserPlus, Search, PawPrint } from "lucide-react";
+import { LogOut, UserPlus, Search, PawPrint, Clock1 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const MENU = [
   { label: "Buscar", href: "/secretaria/buscar", icon: Search }, // ✅ Ruta unificada
+  { label: "Sala de Espera", href: "/secretaria/sala-espera", icon: Clock1 },
   { label: "Registrar Tutor", href: "/secretaria/tutores/registrar", icon: UserPlus },
   { label: "Registrar Mascota", href: "/secretaria/mascotas/registrar", icon: PawPrint },
 ];
