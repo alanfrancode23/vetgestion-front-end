@@ -2,9 +2,9 @@
 import { useState, useEffect } from 'react';
 import { RefreshCw, Users, Activity, CheckCircle, Clock, AlertCircle, Bell } from 'lucide-react';
 import { useSalaEspera } from '@/hooks/use-sala-espera';
-import PacienteVeterinarioCard from '@/components/veterinario/PacienteVeterinarioCard';
-import PacienteEnAtencionCard from '@/components/veterinario/PacienteEnAtencionCard';
-import ModalVerPreAtencion from '@/components/veterinario/ModalVerPreAtencion';
+import PacienteVeterinarioCard from "@/components/veterinario/sala-espera/PacienteVeterinarioCard";
+import PacienteEnAtencionCard from "@/components/veterinario/sala-espera/PacienteEnAtencionCard";
+import ModalVerPreAtencion from "@/components/veterinario/sala-espera/ModalVerPreAtencion";
 import type { SalaEsperaEntry } from '@/hooks/use-sala-espera';
 import toast from 'react-hot-toast';
 

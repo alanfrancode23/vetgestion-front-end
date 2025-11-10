@@ -162,23 +162,32 @@ export default function PacienteEnAtencionCard({
       </div>
 
       {/* Acciones */}
-      <div className="flex gap-3 mt-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
         {tienePreAtencion && (
           <button
             onClick={() => onVerPreAtencion(entrada)}
-            className="flex-1 px-6 py-3 bg-white border-2 border-indigo-300 text-indigo-700 rounded-lg hover:bg-indigo-50 transition font-medium flex items-center justify-center gap-2"
+            className="px-6 py-3 bg-white border-2 border-indigo-300 text-indigo-700 rounded-lg hover:bg-indigo-50 transition font-medium flex items-center justify-center gap-2"
           >
             <FileText size={18} />
-            Ver Pre-atención Completa
+            Ver Pre-atención
           </button>
         )}
         
+        {/* NUEVO: Botón Registrar Atención */}
+        <a
+          href={`/veterinario/atencion/nueva?salaEsperaId=${entrada.id}&mascotaId=${entrada.mascotaId}`}
+          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+        >
+          <FileText size={18} />
+          📝 Registrar Atención
+        </a>
+        
         <button
           onClick={handleFinalizar}
-          className="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+          className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium shadow-md hover:shadow-lg flex items-center justify-center gap-2"
         >
           <CheckCircle size={20} />
-          ✅ Finalizar Atención
+          ✅ Finalizar
         </button>
       </div>
     </div>
