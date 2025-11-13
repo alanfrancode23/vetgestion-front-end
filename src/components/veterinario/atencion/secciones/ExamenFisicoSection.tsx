@@ -16,7 +16,7 @@ export default function ExamenFisicoSection({ formData, onChange }: ExamenFisico
           <Activity size={20} className="text-blue-600" />
           Signos Vitales
         </h3>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Peso */}
           <div>
@@ -26,7 +26,7 @@ export default function ExamenFisicoSection({ formData, onChange }: ExamenFisico
             <input
               type="number"
               value={formData.pesoKg}
-              onChange={(e) => onChange('pesoKg', e.target.value)}
+              onChange={(e) => onChange("pesoKg", e.target.value)}
               placeholder="15.5"
               step="0.1"
               min="0.1"
@@ -45,7 +45,7 @@ export default function ExamenFisicoSection({ formData, onChange }: ExamenFisico
             <input
               type="number"
               value={formData.temperaturaCelsius}
-              onChange={(e) => onChange('temperaturaCelsius', e.target.value)}
+              onChange={(e) => onChange("temperaturaCelsius", e.target.value)}
               placeholder="38.5"
               step="0.1"
               min="30"
@@ -64,7 +64,7 @@ export default function ExamenFisicoSection({ formData, onChange }: ExamenFisico
             <input
               type="number"
               value={formData.frecuenciaCardiacaLpm}
-              onChange={(e) => onChange('frecuenciaCardiacaLpm', e.target.value)}
+              onChange={(e) => onChange("frecuenciaCardiacaLpm", e.target.value)}
               placeholder="100"
               min="20"
               max="300"
@@ -82,7 +82,7 @@ export default function ExamenFisicoSection({ formData, onChange }: ExamenFisico
             <input
               type="number"
               value={formData.frecuenciaRespiratoriaRpm}
-              onChange={(e) => onChange('frecuenciaRespiratoriaRpm', e.target.value)}
+              onChange={(e) => onChange("frecuenciaRespiratoriaRpm", e.target.value)}
               placeholder="30"
               min="5"
               max="100"
@@ -98,7 +98,7 @@ export default function ExamenFisicoSection({ formData, onChange }: ExamenFisico
             </label>
             <select
               value={formData.condicionCorporal}
-              onChange={(e) => onChange('condicionCorporal', e.target.value)}
+              onChange={(e) => onChange("condicionCorporal", e.target.value)}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option value="">Seleccionar...</option>
@@ -112,13 +112,11 @@ export default function ExamenFisicoSection({ formData, onChange }: ExamenFisico
 
           {/* Hidratación */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Hidratación (%)
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Hidratación (%)</label>
             <input
               type="number"
               value={formData.hidratacionPorcentaje}
-              onChange={(e) => onChange('hidratacionPorcentaje', e.target.value)}
+              onChange={(e) => onChange("hidratacionPorcentaje", e.target.value)}
               placeholder="100"
               min="0"
               max="100"
@@ -129,9 +127,9 @@ export default function ExamenFisicoSection({ formData, onChange }: ExamenFisico
         </div>
       </div>
 
-      {/* Exploración Física */}
+      {/* Exploración Física }
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Mucosas */}
+         Mucosas 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Mucosas
@@ -144,9 +142,9 @@ export default function ExamenFisicoSection({ formData, onChange }: ExamenFisico
             maxLength={200}
             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
-        </div>
+        </div>*/}
 
-        {/* Linfonodos */}
+      {/* Linfonodos 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Linfonodos
@@ -162,7 +160,7 @@ export default function ExamenFisicoSection({ formData, onChange }: ExamenFisico
         </div>
       </div>
 
-      {/* Auscultación Cardiopulmonar */}
+      {/* Auscultación Cardiopulmonar 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Auscultación Cardiopulmonar
@@ -177,7 +175,7 @@ export default function ExamenFisicoSection({ formData, onChange }: ExamenFisico
         />
       </div>
 
-      {/* Palpación Abdominal */}
+      {/* Palpación Abdominal 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Palpación Abdominal
@@ -199,7 +197,7 @@ export default function ExamenFisicoSection({ formData, onChange }: ExamenFisico
         </label>
         <textarea
           value={formData.examenFisicoObservaciones}
-          onChange={(e) => onChange('examenFisicoObservaciones', e.target.value)}
+          onChange={(e) => onChange("examenFisicoObservaciones", e.target.value)}
           placeholder="Hallazgos adicionales, comportamiento, estado general..."
           rows={4}
           maxLength={2000}

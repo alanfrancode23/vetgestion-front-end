@@ -16,19 +16,17 @@ export default function AnamnesisSection({ formData, onChange }: AnamnesisSectio
         </label>
         <textarea
           value={formData.motivoConsulta}
-          onChange={(e) => onChange('motivoConsulta', e.target.value)}
+          onChange={(e) => onChange("motivoConsulta", e.target.value)}
           placeholder="Describa el motivo principal de la consulta..."
           rows={3}
           maxLength={2000}
           required
           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
         />
-        <p className="text-xs text-gray-500 mt-1">
-          Mínimo 5 caracteres, máximo 2000
-        </p>
+        <p className="text-xs text-gray-500 mt-1">Mínimo 5 caracteres, máximo 2000</p>
       </div>
 
-      {/* Historia de Enfermedad Actual */}
+      {/*{ Historia de Enfermedad Actual }
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Historia de la Enfermedad Actual
@@ -46,7 +44,7 @@ export default function AnamnesisSection({ formData, onChange }: AnamnesisSectio
         </p>
       </div>
 
-      {/* Antecedentes Relevantes */}
+      { Antecedentes Relevantes }
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Antecedentes Relevantes
@@ -62,7 +60,7 @@ export default function AnamnesisSection({ formData, onChange }: AnamnesisSectio
         <p className="text-xs text-gray-500 mt-1">
           Opcional - Máximo 2000 caracteres
         </p>
-      </div>
+      </div>*/}
     </SeccionFormulario>
   );
   

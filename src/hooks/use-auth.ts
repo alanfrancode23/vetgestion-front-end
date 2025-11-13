@@ -2,51 +2,94 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { AuthApiService, } from '@/lib/api/services/auth.service';
+import { AuthApiService } from '@/lib/api/services/auth.service';
 import type { LoginData, RegisterData } from '@/lib/api/services/auth.service';
-import type { fr } from 'zod/locales';    
+import type { RolUsuario } from '@/constants/type-usuario';
+
+// ==================== INTERFACES ====================
+
+export interface UsuarioAuth {
+  id: string;
+  correo: string;
+  rol: RolUsuario;
+  activo: boolean;
+}
+
+export interface PerfilCompleto extends UsuarioAuth {
+  nombre?: string;
+  apellidos?: string;
+  nombreCompleto?: string;
+}
+
+// ==================== HOOK ====================
 
 export function useAuth() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState<UsuarioAuth | null>(null);
+  const [perfil, setPerfil] = useState<PerfilCompleto | null>(null);
 
+  // Cargar usuario al montar
   useEffect(() => {
-    const token = AuthApiService.getToken();
-    setIsAuthenticated(!!token);
-    setLoading(false);
+    const initAuth = () => {
+      const token = AuthApiService.getToken();
+
+      if (token) {
+        const userData = AuthApiService.getUser();
+        if (userData) {
+          setUser(userData);
+          setIsAuthenticated(true);
+
+          // Crear perfil básico desde el correo
+          const nombreDesdeCorreo = userData.correo.split('@')[0];
+          const nombreCapitalizado = nombreDesdeCorreo.charAt(0).toUpperCase() + nombreDesdeCorreo.slice(1);
+
+          setPerfil({
+            ...userData,
+            nombre: nombreCapitalizado,
+            apellidos: '',
+            nombreCompleto: nombreCapitalizado,
+          });
+        } else {
+          AuthApiService.logout();
+        }
+      }
+
+      setLoading(false);
+    };
+
+    initAuth();
   }, []);
 
   const login = async (credentials: LoginData) => {
     try {
       const response = await AuthApiService.login(credentials);
 
-    // Guardar estado de sesión
-    setIsAuthenticated(true);
+      setUser(response.usuario);
+      setIsAuthenticated(true);
 
-      // Obtener el rol del usuario autenticado
-      const rol = response.usuario.rol;
+      // Crear perfil desde correo
+      const nombreDesdeCorreo = response.usuario.correo.split('@')[0];
+      const nombreCapitalizado = nombreDesdeCorreo.charAt(0).toUpperCase() + nombreDesdeCorreo.slice(1);
+
+      setPerfil({
+        ...response.usuario,
+        nombre: nombreCapitalizado,
+        apellidos: '',
+        nombreCompleto: nombreCapitalizado,
+      });
 
       // Redirigir según el rol
-      switch (rol) {
-        case 'admin':
-          router.push('/admin/dashboard');
-          break;
-        case 'veterinario':
-          router.push('/veterinario/dashboard');
-          break;
-        case 'secretaria':
-          router.push('/secretaria/dashboard');
-          break;
-        case 'tutor':
-          router.push('/tutor');
-          break;
-        default:
-          router.push('/login');
-          break;
-      }
+      const routes: Record<RolUsuario, string> = {
+        admin: '/admin/dashboard',
+        veterinario: '/veterinario/dashboard',
+        secretaria: '/secretaria/dashboard',
+        tutor: '/tutor',
+      };
 
-      // Retorna el response por si necesitas usarlo en otra parte
+      router.push(routes[response.usuario.rol]);
+
       return response;
     } catch (error: unknown) {
       console.error('Error en login:', error);
@@ -70,9 +113,42 @@ export function useAuth() {
 
   const logout = () => {
     AuthApiService.logout();
+    setUser(null);
+    setPerfil(null);
     setIsAuthenticated(false);
     router.push('/login');
   };
 
-  return { isAuthenticated, loading, login, register, logout };
+  // ==================== HELPERS ====================
+
+  const hasRole = (roles: RolUsuario | RolUsuario[]): boolean => {
+    if (!user) return false;
+    const rolesArray = Array.isArray(roles) ? roles : [roles];
+    return rolesArray.includes(user.rol);
+  };
+
+  const isVeterinario = (): boolean => user?.rol === 'veterinario';
+  const isSecretaria = (): boolean => user?.rol === 'secretaria';
+  const isAdmin = (): boolean => user?.rol === 'admin';
+  const isTutor = (): boolean => user?.rol === 'tutor';
+
+  return {
+    // Estado
+    isAuthenticated,
+    loading,
+    user,
+    perfil,
+
+    // Acciones
+    login,
+    register,
+    logout,
+
+    // Helpers
+    hasRole,
+    isVeterinario,
+    isSecretaria,
+    isAdmin,
+    isTutor,
+  };
 }

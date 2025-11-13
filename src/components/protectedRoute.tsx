@@ -1,45 +1,71 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useAuth } from '@/hooks/use-auth';
-import { useRouter } from 'next/navigation';
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowedRoles?: string[]; // opcional: puedes pasar ['admin'] o ['veterinario']
+  allowedRoles?: ("admin" | "veterinario" | "secretaria" | "tutor")[];
 }
 
 export default function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, user } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (!loading) {
-      // Si no hay token, redirigir al login
+      // Si no está autenticado, redirigir a login
       if (!isAuthenticated) {
-        router.push('/login');
+        router.push("/login");
         return;
       }
 
-      // Verificar rol guardado en localStorage
-      const userData = localStorage.getItem('vg360_user');
-      if (allowedRoles && userData) {
-        const { rol } = JSON.parse(userData);
-        if (!allowedRoles.includes(rol)) {
-          router.push('/login');
+      // Si hay roles permitidos, verificar acceso
+      if (allowedRoles && user) {
+        if (!allowedRoles.includes(user.rol)) {
+          // Redirigir al dashboard apropiado según su rol
+          switch (user.rol) {
+            case "admin":
+              router.push("/admin/dashboard");
+              break;
+            case "veterinario":
+              router.push("/veterinario/dashboard");
+              break;
+            case "secretaria":
+              router.push("/secretaria/dashboard");
+              break;
+            case "tutor":
+              router.push("/tutor");
+              break;
+          }
         }
       }
     }
-  }, [loading, isAuthenticated, router, allowedRoles]);
+  }, [isAuthenticated, loading, user, allowedRoles, router]);
 
+  // Mostrar loading mientras verifica
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen text-gray-600">
-      <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-gray-500 mb-3"></div>
-      <p>Verificando sesión...</p>
-    </div>
-  );
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 font-medium">Cargando...</p>
+        </div>
+      </div>
+    );
   }
 
+  // Si no está autenticado, no mostrar nada (ya está redirigiendo)
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  // Si hay roles permitidos y no tiene acceso, no mostrar nada
+  if (allowedRoles && user && !allowedRoles.includes(user.rol)) {
+    return null;
+  }
+
+  // Usuario autenticado y con el rol correcto
   return <>{children}</>;
 }

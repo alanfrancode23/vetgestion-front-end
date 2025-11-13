@@ -1,4 +1,4 @@
-'use client';
+/*'use client';
 import SeccionFormulario from '../SeccionFormulario';
 import { Calendar, AlertTriangle, Heart } from 'lucide-react';
 
@@ -10,7 +10,7 @@ interface SeguimientoSectionProps {
 export default function SeguimientoSection({ formData, onChange }: SeguimientoSectionProps) {
   return (
     <SeccionFormulario id="seguimiento" titulo="Seguimiento" icono="📅">
-      {/* Próximo Control */}
+      { Próximo Control }
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
           <Calendar size={18} className="text-indigo-600" />
@@ -28,7 +28,7 @@ export default function SeguimientoSection({ formData, onChange }: SeguimientoSe
         </p>
       </div>
 
-      {/* Recomendaciones para el Tutor */}
+      {/* Recomendaciones para el Tutor }
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
           <Heart size={18} className="text-pink-600" />
@@ -53,7 +53,7 @@ export default function SeguimientoSection({ formData, onChange }: SeguimientoSe
         </p>
       </div>
 
-      {/* Señales de Alarma */}
+      {/* Señales de Alarma }
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
           <AlertTriangle size={18} className="text-red-600" />
@@ -81,7 +81,7 @@ export default function SeguimientoSection({ formData, onChange }: SeguimientoSe
         </p>
       </div>
 
-      {/* Card informativo */}
+      {/* Card informativo }
       <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
         <div className="flex items-start gap-3">
           <Heart className="text-indigo-600 flex-shrink-0 mt-0.5" size={20} />
@@ -98,4 +98,4 @@ export default function SeguimientoSection({ formData, onChange }: SeguimientoSe
       </div>
     </SeccionFormulario>
   );
-}
+}*/

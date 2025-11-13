@@ -17,16 +17,14 @@ export default function DiagnosticoSection({ formData, onChange }: DiagnosticoSe
         </label>
         <textarea
           value={formData.diagnostico}
-          onChange={(e) => onChange('diagnostico', e.target.value)}
+          onChange={(e) => onChange("diagnostico", e.target.value)}
           placeholder="Diagnóstico presuntivo o definitivo..."
           rows={4}
           maxLength={2000}
           required
           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
         />
-        <p className="text-xs text-gray-500 mt-1">
-          Obligatorio - Mínimo 5 caracteres, máximo 2000
-        </p>
+        <p className="text-xs text-gray-500 mt-1">Obligatorio - Mínimo 5 caracteres, máximo 2000</p>
       </div>
 
       {/* Gravedad */}
@@ -41,8 +39,8 @@ export default function DiagnosticoSection({ formData, onChange }: DiagnosticoSe
               type="radio"
               name="gravedad"
               value="leve"
-              checked={formData.gravedad === 'leve'}
-              onChange={(e) => onChange('gravedad', e.target.value)}
+              checked={formData.gravedad === "leve"}
+              onChange={(e) => onChange("gravedad", e.target.value)}
               className="w-5 h-5 text-green-600"
             />
             <div>
@@ -56,8 +54,8 @@ export default function DiagnosticoSection({ formData, onChange }: DiagnosticoSe
               type="radio"
               name="gravedad"
               value="moderado"
-              checked={formData.gravedad === 'moderado'}
-              onChange={(e) => onChange('gravedad', e.target.value)}
+              checked={formData.gravedad === "moderado"}
+              onChange={(e) => onChange("gravedad", e.target.value)}
               className="w-5 h-5 text-yellow-600"
             />
             <div>
@@ -71,8 +69,8 @@ export default function DiagnosticoSection({ formData, onChange }: DiagnosticoSe
               type="radio"
               name="gravedad"
               value="grave"
-              checked={formData.gravedad === 'grave'}
-              onChange={(e) => onChange('gravedad', e.target.value)}
+              checked={formData.gravedad === "grave"}
+              onChange={(e) => onChange("gravedad", e.target.value)}
               className="w-5 h-5 text-red-600"
             />
             <div>
@@ -83,7 +81,7 @@ export default function DiagnosticoSection({ formData, onChange }: DiagnosticoSe
         </div>
       </div>
 
-      {/* Código CIE-10 */}
+      {/* Código CIE-10 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Código CIE-10 Veterinario (Opcional)
@@ -101,7 +99,7 @@ export default function DiagnosticoSection({ formData, onChange }: DiagnosticoSe
         </p>
       </div>
 
-      {/* Alerta informativa */}
+      {/* Alerta informativa 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
         <AlertCircle className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
         <div className="text-sm text-blue-800">
@@ -112,7 +110,7 @@ export default function DiagnosticoSection({ formData, onChange }: DiagnosticoSe
             <li>Mencione diagnósticos diferenciales si aplica</li>
           </ul>
         </div>
-      </div>
+      </div>*/}
     </SeccionFormulario>
   );
 }

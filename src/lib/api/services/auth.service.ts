@@ -18,10 +18,10 @@ export interface AuthResponse {
   usuario: {
     id: string;
     correo: string;
-    rol: string;
+    rol: 'admin' | 'veterinario' | 'secretaria' | 'tutor'; // ← Tipo específico
+    activo: boolean;
   };
 }
-
 
 export class AuthApiService {
   private static TOKEN_KEY = 'vg360_token';
@@ -45,6 +45,12 @@ export class AuthApiService {
 
   static getToken(): string | null {
     return typeof window !== 'undefined' ? localStorage.getItem(this.TOKEN_KEY) : null;
+  }
+
+  static getUser(): AuthResponse['usuario'] | null {
+    if (typeof window === 'undefined') return null;
+    const user = localStorage.getItem(this.USER_KEY);
+    return user ? JSON.parse(user) : null;
   }
 
   static logout() {
