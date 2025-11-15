@@ -5,7 +5,7 @@ import { useSalaEspera } from '@/hooks/use-sala-espera';
 import PacienteEsperaCard from '@/components/secretaria/PacienteEsperaCard';
 import ModalPreAtencion from '@/components/secretaria/ModalPreAtencion';
 import type { SalaEsperaEntry } from '@/hooks/use-sala-espera';
-import toast from 'react-hot-toast';
+import { toast } from "sonner";
 
 export default function SalaEsperaPage() {
   const {

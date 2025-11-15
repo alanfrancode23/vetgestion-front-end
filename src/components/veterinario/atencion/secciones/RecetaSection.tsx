@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Plus, Trash2, Printer, ChevronDown, ChevronUp } from 'lucide-react';
 import SeccionFormulario from '../SeccionFormulario';
 import apiClient from '@/lib/api/config';
-import toast from 'react-hot-toast';
+import { toast } from "sonner";
 
 interface RecetaSectionProps {
   atencionId: string;

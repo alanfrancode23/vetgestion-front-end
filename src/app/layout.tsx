@@ -18,19 +18,36 @@ export const metadata: Metadata = {
   description: "Panel veterinario municipal - Gestión de usuarios y atenciones",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-100`}>
-        {/* 🔔 Toaster global para notificaciones */}
-        <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
-
-        {/* 🌐 Contenido dinámico */}
+      <body>
         {children}
+        {/* ✅ Agregar el Toaster aquí */}
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            duration: 4000,
+            style: {
+              background: "#363636",
+              color: "#fff",
+            },
+            success: {
+              duration: 3000,
+              iconTheme: {
+                primary: "#22c55e",
+                secondary: "#fff",
+              },
+            },
+            error: {
+              duration: 5000,
+              iconTheme: {
+                primary: "#ef4444",
+                secondary: "#fff",
+              },
+            },
+          }}
+        />
       </body>
     </html>
   );

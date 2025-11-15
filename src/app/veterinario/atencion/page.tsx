@@ -33,14 +33,14 @@ export default function AtencionesPage() {
   const cargarAtenciones = async () => {
     try {
       setLoading(true);
-      
+      console.log("Cargando atenciones con filtros:", filtros);
       // Construir query params
       const params = new URLSearchParams();
-      if (user?.id) params.append('veterinarioId', user.id);
-      if (filtros.estado !== 'todas') params.append('estado', filtros.estado);
-      if (filtros.gravedad !== 'todas') params.append('gravedad', filtros.gravedad);
-      if (filtros.fechaDesde) params.append('fechaDesde', filtros.fechaDesde);
-      if (filtros.fechaHasta) params.append('fechaHasta', filtros.fechaHasta);
+      if (user?.id) params.append("veterinarioId", user.id);
+      if (filtros.estado !== "todas") params.append("estado", filtros.estado);
+      if (filtros.gravedad !== "todas") params.append("gravedad", filtros.gravedad);
+      if (filtros.fechaDesde) params.append("fechaDesde", filtros.fechaDesde);
+      if (filtros.fechaHasta) params.append("fechaHasta", filtros.fechaHasta);
 
       const res = await apiClient.get(`/atenciones/veterinario/${user?.id}`);
       let data = res.data;

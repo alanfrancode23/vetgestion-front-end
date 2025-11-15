@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useTutores } from '@/hooks/use-tutores';
-import toast from 'react-hot-toast';
+import { toast } from "sonner";
 
 export default function RegistrarTutor() {// 🧠 Hook personalizado 
   const { registrarTutor, loading } = useTutores();

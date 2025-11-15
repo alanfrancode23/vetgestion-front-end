@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import apiClient from '@/lib/api/config';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import type { Tutor } from '@/hooks/use-mascotas';
 
 export interface FormularioMascota {

@@ -6,7 +6,7 @@ import PacienteVeterinarioCard from "@/components/veterinario/sala-espera/Pacien
 import PacienteEnAtencionCard from "@/components/veterinario/sala-espera/PacienteEnAtencionCard";
 import ModalVerPreAtencion from "@/components/veterinario/sala-espera/ModalVerPreAtencion";
 import type { SalaEsperaEntry } from '@/hooks/use-sala-espera';
-import toast from 'react-hot-toast';
+import { toast } from "sonner";
 
 export default function VeterinarioSalaEsperaPage() {
   const {

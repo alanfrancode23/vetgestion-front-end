@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from "sonner";
 
 import ToggleSwitch from "@/components/ToggleSwitch";
 import { UsuariosApiService } from "@/lib/api/services/usuarios.service";
