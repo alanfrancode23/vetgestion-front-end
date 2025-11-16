@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { AuthApiService } from '@/lib/api/services/auth.service';
 import type { LoginData, RegisterData } from '@/lib/api/services/auth.service';
-import type { RolUsuario } from '@/constants/type-usuario';
+import type { RolUsuario } from '@/constants/usuario';
 
 // ==================== INTERFACES ====================
 

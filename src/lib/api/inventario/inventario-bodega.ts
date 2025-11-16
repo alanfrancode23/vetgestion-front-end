@@ -1,86 +1,85 @@
 // src/lib/api/inventario/inventario-bodega.ts
 import apiClient from '../config';
-import type { Producto } from './productos';
-
-export interface InventarioBodega {
-  id: string;
-  productoId: string;
-  cantidad: number;
-  lote?: string;
-  fechaVencimiento?: string;
-  fechaIngreso: string;
-  ubicacion?: string;
-  createdAt: string;
-  updatedAt: string;
-  producto: Producto;
-}
-
-export interface AjustarInventarioDto {
-  productoId: string;
-  cantidad: number;
-  lote?: string;
-  fechaVencimiento?: string;
-  ubicacion?: string;
-  observaciones?: string;
-}
-
-export interface FiltrosInventario {
-  busqueda?: string;
-  categoria?: string;
-  soloDisponibles?: boolean;
-  alertasStock?: boolean;
-  pagina?: number;
-  limite?: number;
-}
-
-export interface RespuestaInventario {
-  inventario: InventarioBodega[];
-  total: number;
-  pagina: number;
-  totalPaginas: number;
-}
+import type {
+  InventarioBodegaApi,
+  RespuestaInventarioBodega,
+  AjustarInventarioDto,
+  FiltrosInventario,
+} from '@/constants/inventario-stock';
 
 export const inventarioBodegaApi = {
   // Obtener todo el inventario de bodega
-  obtenerTodo: async (filtros?: FiltrosInventario): Promise<RespuestaInventario> => {
+  obtenerTodo: async (filtros?: FiltrosInventario): Promise<RespuestaInventarioBodega> => {
     const params = new URLSearchParams();
-    if (filtros?.busqueda) params.append('busqueda', filtros.busqueda);
-    if (filtros?.categoria) params.append('categoria', filtros.categoria);
-    if (filtros?.soloDisponibles) params.append('soloDisponibles', String(filtros.soloDisponibles));
-    if (filtros?.alertasStock) params.append('alertasStock', String(filtros.alertasStock));
-    if (filtros?.pagina) params.append('pagina', String(filtros.pagina));
-    if (filtros?.limite) params.append('limite', String(filtros.limite));
 
-    const res = await apiClient.get(`/inventario/bodega?${params.toString()}`);
-    return res.data;
+    // ✅ SOLO agregar parámetros si tienen valor REAL
+    if (filtros?.busqueda && filtros.busqueda.trim()) {
+      params.append('busqueda', filtros.busqueda);
+    }
+
+    if (filtros?.categoria && filtros.categoria.trim()) {
+      params.append('categoria', filtros.categoria);
+    }
+
+    // ✅ SOLO agregar si es TRUE (no enviar si es false)
+    if (filtros?.soloDisponibles === true) {
+      params.append('soloDisponibles', 'true');
+    }
+
+    if (filtros?.alertasStock === true) {
+      params.append('alertasStock', 'true');
+    }
+
+    // Paginación siempre se envía
+    if (filtros?.pagina) {
+      params.append('pagina', String(filtros.pagina));
+    }
+
+    if (filtros?.limite) {
+      params.append('limite', String(filtros.limite));
+    }
+
+    const url = `/inventario/bodega?${params.toString()}`;
+    console.log('🌐 [API] URL completa:', url);
+    console.log('🔑 [API] Token:', localStorage.getItem('vg360_token') ? 'Presente' : 'FALTA');
+
+    try {
+      const res = await apiClient.get(url);
+      console.log('✅ [API] Respuesta exitosa:', res.data);
+      return res.data;
+    } catch (error: any) {
+      console.error('❌ [API] Error en petición:', error);
+      console.error('❌ [API] Error response:', error.response);
+      throw error;
+    }
   },
 
-  // Obtener inventario de un producto
-  obtenerPorProducto: async (productoId: string): Promise<InventarioBodega | null> => {
+  // Obtener inventario de un producto específico
+  obtenerPorProducto: async (productoId: string): Promise<InventarioBodegaApi | null> => {
     const res = await apiClient.get(`/inventario/bodega/producto/${productoId}`);
     return res.data;
   },
 
-  // Ajustar inventario
-  ajustar: async (dto: AjustarInventarioDto): Promise<InventarioBodega> => {
+  // Ajustar inventario (entrada o salida)
+  ajustar: async (dto: AjustarInventarioDto): Promise<InventarioBodegaApi> => {
     const res = await apiClient.post('/inventario/bodega/ajustar', dto);
     return res.data;
   },
 
-  // Obtener productos próximos a vencer
-  obtenerProximosAVencer: async (): Promise<InventarioBodega[]> => {
+  // Obtener productos próximos a vencer (30 días)
+  obtenerProximosAVencer: async (): Promise<InventarioBodegaApi[]> => {
     const res = await apiClient.get('/inventario/bodega/alertas/proximos-a-vencer');
     return res.data;
   },
 
   // Obtener alertas de stock bajo
-  obtenerAlertasStockBajo: async (): Promise<InventarioBodega[]> => {
+  obtenerAlertasStockBajo: async (): Promise<InventarioBodegaApi[]> => {
     const res = await apiClient.get('/inventario/bodega/alertas/stock-bajo');
     return res.data;
   },
 
   // Obtener alertas de stock crítico
-  obtenerAlertasStockCritico: async (): Promise<InventarioBodega[]> => {
+  obtenerAlertasStockCritico: async (): Promise<InventarioBodegaApi[]> => {
     const res = await apiClient.get('/inventario/bodega/alertas/stock-critico');
     return res.data;
   },

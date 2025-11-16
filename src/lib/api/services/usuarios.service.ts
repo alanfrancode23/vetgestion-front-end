@@ -1,5 +1,5 @@
 import apiClient from '../config';
-import type { Usuario, CrearUsuarioDto, ActualizarUsuarioDto } from '@/constants/type-usuario';
+import type { Usuario, CrearUsuarioDto, ActualizarUsuarioDto } from '@/constants/usuario';
 
 export const UsuariosApiService = {
   /**

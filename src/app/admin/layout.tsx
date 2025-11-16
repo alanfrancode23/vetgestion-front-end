@@ -1,81 +1,217 @@
-'use client';
+"use client";
 
-import { useAuth } from '@/hooks/use-auth';
-import { LogOut, UserCircle2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useAuth } from "@/hooks/use-auth";
+import {
+  LogOut,
+  UserCircle2,
+  LayoutDashboard,
+  Users,
+  Settings,
+  Package,
+  Menu,
+  X,
+} from "lucide-react";
+import { useRouter, usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { logout, isAuthenticated, loading } = useAuth();
+  const { logout, isAuthenticated, loading, perfil } = useAuth();
   const router = useRouter();
-
-  // 🧠 Estado temporal del usuario (si lo traes del token o API)
-  const [usuario, setUsuario] = useState<{ nombre: string; rol: string } | null>(null);
+  const pathname = usePathname();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    if (!loading) {
-      if (!isAuthenticated) {
-        router.push('/');
-      } else {
-        // 🔹 Aquí puedes extraer info del token o fetch del endpoint /me
-        const userData = JSON.parse(localStorage.getItem('usuario') || '{}');
-        setUsuario({
-          nombre: userData.nombre || 'Administrador',
-          rol: userData.rol || 'admin',
-        });
-      }
+    if (!loading && !isAuthenticated) {
+      router.push("/");
     }
   }, [loading, isAuthenticated, router]);
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen text-gray-600">
-        Verificando sesión...
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Verificando sesión...</p>
+        </div>
       </div>
     );
   }
 
+  const navItems = [
+    {
+      label: "Dashboard",
+      href: "/admin/dashboard",
+      icon: LayoutDashboard,
+    },
+    {
+      label: "Usuarios",
+      href: "/admin/usuarios",
+      icon: Users,
+    },
+    {
+      label: "Inventario",
+      href: "/inventario/productos",
+      icon: Package,
+    },
+    {
+      label: "Configuración",
+      href: "/admin/config",
+      icon: Settings,
+    },
+  ];
+
   return (
-    <div className="flex min-h-screen bg-gray-100">
-      {/* 🧭 Sidebar */}
-      <aside className="w-64 bg-white shadow-md p-5 flex flex-col ">
-        <div>
-          <h2 className="text-2xl font-bold mb-4 text-indigo-600">VetGestión 360</h2>
-          <nav className="space-y-2">
-            <a href="/admin/dashboard" className="block text-gray-700 hover:text-indigo-500">
-              👥 Usuarios
-            </a>
-            <a href="/admin/config" className="block text-gray-700 hover:text-indigo-500">
-              ⚙️ Configuración
-            </a>
-          </nav>
+    <div className="flex min-h-screen bg-background">
+      {/* 🧭 Sidebar Desktop */}
+      <aside className="hidden lg:flex w-64 border-r bg-card flex-col">
+        {/* Logo */}
+        <div className="p-6 border-b">
+          <h2 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+            VetGestión 360
+          </h2>
+          <p className="text-xs text-muted-foreground mt-1">Sistema de Gestión Veterinaria</p>
         </div>
 
-        <button
-          onClick={logout}
-          className="flex items-center gap-2 px-3 py-2 mt-4 rounded-lg bg-red-500 text-white hover:bg-red-600 transition"
-        >
-          <LogOut size={18} />
-          Cerrar sesión
-        </button>
+        {/* Navegación */}
+        <nav className="flex-1 p-4 space-y-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+                  isActive
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                )}
+              >
+                <Icon className="h-5 w-5" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Logout Button */}
+        <div className="p-4 border-t">
+          <button
+            onClick={logout}
+            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+          >
+            <LogOut className="h-5 w-5" />
+            Cerrar sesión
+          </button>
+        </div>
       </aside>
+
+      {/* 🧭 Sidebar Mobile */}
+      {sidebarOpen && (
+        <div className="lg:hidden fixed inset-0 z-50">
+          {/* Overlay */}
+          <div
+            className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+            onClick={() => setSidebarOpen(false)}
+          />
+
+          {/* Sidebar */}
+          <aside className="absolute left-0 top-0 bottom-0 w-64 border-r bg-card flex flex-col shadow-lg">
+            {/* Logo */}
+            <div className="p-6 border-b flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+                  VetGestión 360
+                </h2>
+                <p className="text-xs text-muted-foreground mt-1">Sistema Veterinario</p>
+              </div>
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="lg:hidden p-2 hover:bg-accent rounded-lg"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Navegación */}
+            <nav className="flex-1 p-4 space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname.startsWith(item.href);
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setSidebarOpen(false)}
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+                      isActive
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                    )}
+                  >
+                    <Icon className="h-5 w-5" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Logout Button */}
+            <div className="p-4 border-t">
+              <button
+                onClick={logout}
+                className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+              >
+                <LogOut className="h-5 w-5" />
+                Cerrar sesión
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* 🌐 Contenido principal */}
       <main className="flex-1 flex flex-col">
         {/* 🧩 Header superior */}
-        <header className="flex justify-between items-center bg-white shadow-sm p-4">
-          <h1 className="text-xl font-semibold text-gray-800">Panel de Administración</h1>
-          <div className="flex items-center gap-3">
-            <UserCircle2 size={28} className="text-gray-600" />
-            <div className="text-right">
-              <p className="text-gray-800 font-medium">{usuario?.nombre}</p>
-              <p className="text-sm text-gray-500 capitalize">{usuario?.rol}</p>
+        <header className="border-b bg-card/50 backdrop-blur supports-[backdrop-filter]:bg-card/50 sticky top-0 z-40">
+          <div className="flex justify-between items-center px-4 lg:px-6 h-16">
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden p-2 hover:bg-accent rounded-lg"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+
+            {/* Título */}
+            <h1 className="text-xl font-semibold hidden lg:block">Panel de Administración</h1>
+
+            {/* Spacer en mobile */}
+            <div className="lg:hidden"></div>
+
+            {/* User Info */}
+            <div className="flex items-center gap-3">
+              <div className="hidden sm:block text-right">
+                <p className="text-sm font-medium">{perfil?.nombreCompleto || "Administrador"}</p>
+                <p className="text-xs text-muted-foreground capitalize">{perfil?.rol || "admin"}</p>
+              </div>
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <UserCircle2 className="h-6 w-6 text-primary" />
+              </div>
             </div>
           </div>
         </header>
 
         {/* 📄 Contenido dinámico */}
-        <div className="p-6 flex-1">{children}</div>
+        <div className="flex-1 overflow-auto">
+          <div className="container mx-auto p-4 lg:p-6">{children}</div>
+        </div>
       </main>
     </div>
   );

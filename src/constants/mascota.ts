@@ -100,9 +100,6 @@ export const RAZAS_FELINO = [
 export const ESPECIES = [
   { value: 'canino', label: 'Canino (Perro)' },
   { value: 'felino', label: 'Felino (Gato)' },
-  { value: 'ave', label: 'Ave' },
-  { value: 'roedor', label: 'Roedor' },
-  { value: 'lagomorfo', label: 'Lagomorfo (Conejo)' },
   { value: 'otro', label: 'Otro' }
 ];
 

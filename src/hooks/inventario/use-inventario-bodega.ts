@@ -2,19 +2,17 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { toast } from 'sonner';
 import { inventarioBodegaApi } from '@/lib/api/inventario/inventario-bodega';
 import type {
-  InventarioBodega,
+  InventarioBodegaApi,
   AjustarInventarioDto,
   FiltrosInventario,
-  RespuestaInventario,
-} from '@/lib/api/inventario/inventario-bodega';
-import { toast } from 'sonner';
+} from '@/constants/inventario-stock';
 
 export function useInventarioBodega() {
-  const [inventario, setInventario] = useState<InventarioBodega[]>([]);
-  const [inventarioActual, setInventarioActual] = useState<InventarioBodega | null>(null);
   const [loading, setLoading] = useState(false);
+  const [inventario, setInventario] = useState<InventarioBodegaApi[]>([]);
   const [total, setTotal] = useState(0);
   const [pagina, setPagina] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(0);
@@ -22,16 +20,35 @@ export function useInventarioBodega() {
   // Obtener todo el inventario
   const obtenerTodo = useCallback(async (filtros?: FiltrosInventario) => {
     setLoading(true);
+    console.log('🔍 [Hook] Obteniendo inventario con filtros:', filtros);
+
     try {
-      const data: RespuestaInventario = await inventarioBodegaApi.obtenerTodo(filtros);
+      const data = await inventarioBodegaApi.obtenerTodo(filtros);
+
+      console.log('📦 [Hook] Respuesta recibida:', {
+        total: data.total,
+        inventarioLength: data.inventario?.length,
+        pagina: data.pagina,
+        totalPaginas: data.totalPaginas,
+      });
+
+      if (data.inventario && data.inventario.length > 0) {
+        console.log('✅ [Hook] Primer item:', data.inventario[0]);
+      } else {
+        console.warn('⚠️ [Hook] Inventario vacío recibido');
+      }
+
       setInventario(data.inventario);
       setTotal(data.total);
       setPagina(data.pagina);
       setTotalPaginas(data.totalPaginas);
       return data;
     } catch (error: any) {
-      console.error('Error al obtener inventario:', error);
-      toast.error('Error al cargar inventario de bodega');
+      console.error('❌ [Hook] Error completo:', error);
+      console.error('❌ [Hook] Error response:', error.response);
+      console.error('❌ [Hook] Error data:', error.response?.data);
+
+      toast.error(error.response?.data?.message || 'Error al cargar inventario');
       throw error;
     } finally {
       setLoading(false);
@@ -42,12 +59,11 @@ export function useInventarioBodega() {
   const obtenerPorProducto = useCallback(async (productoId: string) => {
     setLoading(true);
     try {
-      const inv = await inventarioBodegaApi.obtenerPorProducto(productoId);
-      setInventarioActual(inv);
-      return inv;
+      const data = await inventarioBodegaApi.obtenerPorProducto(productoId);
+      return data;
     } catch (error: any) {
       console.error('Error al obtener inventario del producto:', error);
-      toast.error('Error al cargar inventario del producto');
+      toast.error(error.response?.data?.message || 'Error al cargar stock');
       throw error;
     } finally {
       setLoading(false);
@@ -58,15 +74,16 @@ export function useInventarioBodega() {
   const ajustar = useCallback(async (dto: AjustarInventarioDto) => {
     setLoading(true);
     try {
-      const inventarioActualizado = await inventarioBodegaApi.ajustar(dto);
-      const accion = dto.cantidad > 0 ? 'agregado' : 'reducido';
+      const data = await inventarioBodegaApi.ajustar(dto);
       toast.success(
-        `✅ Stock ${accion}: ${Math.abs(dto.cantidad)} unidades de ${inventarioActualizado.producto.nombre}`,
+        dto.cantidad > 0
+          ? `✅ Se agregaron ${dto.cantidad} unidades`
+          : `✅ Se retiraron ${Math.abs(dto.cantidad)} unidades`
       );
-      return inventarioActualizado;
+      return data;
     } catch (error: any) {
       console.error('Error al ajustar inventario:', error);
-      toast.error(error.response?.data?.message || 'Error al ajustar inventario');
+      toast.error(error.response?.data?.message || 'Error al ajustar stock');
       throw error;
     } finally {
       setLoading(false);
@@ -77,11 +94,11 @@ export function useInventarioBodega() {
   const obtenerProximosAVencer = useCallback(async () => {
     setLoading(true);
     try {
-      const productos = await inventarioBodegaApi.obtenerProximosAVencer();
-      return productos;
+      const data = await inventarioBodegaApi.obtenerProximosAVencer();
+      return data;
     } catch (error: any) {
       console.error('Error al obtener productos próximos a vencer:', error);
-      toast.error('Error al cargar productos próximos a vencer');
+      toast.error('Error al cargar alertas de vencimiento');
       throw error;
     } finally {
       setLoading(false);
@@ -92,8 +109,8 @@ export function useInventarioBodega() {
   const obtenerAlertasStockBajo = useCallback(async () => {
     setLoading(true);
     try {
-      const alertas = await inventarioBodegaApi.obtenerAlertasStockBajo();
-      return alertas;
+      const data = await inventarioBodegaApi.obtenerAlertasStockBajo();
+      return data;
     } catch (error: any) {
       console.error('Error al obtener alertas de stock bajo:', error);
       toast.error('Error al cargar alertas');
@@ -107,8 +124,8 @@ export function useInventarioBodega() {
   const obtenerAlertasStockCritico = useCallback(async () => {
     setLoading(true);
     try {
-      const alertas = await inventarioBodegaApi.obtenerAlertasStockCritico();
-      return alertas;
+      const data = await inventarioBodegaApi.obtenerAlertasStockCritico();
+      return data;
     } catch (error: any) {
       console.error('Error al obtener alertas de stock crítico:', error);
       toast.error('Error al cargar alertas críticas');
@@ -120,7 +137,6 @@ export function useInventarioBodega() {
 
   return {
     inventario,
-    inventarioActual,
     loading,
     total,
     pagina,
@@ -131,6 +147,5 @@ export function useInventarioBodega() {
     obtenerProximosAVencer,
     obtenerAlertasStockBajo,
     obtenerAlertasStockCritico,
-    setInventarioActual,
   };
 }

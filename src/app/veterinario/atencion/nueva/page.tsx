@@ -13,7 +13,7 @@ import apiClient from "@/lib/api/config";
 import BotonHistorialClinico from "@/components/veterinario/atencion/BotonHistorialClinico";
 import SeccionReceta from "@/components/veterinario/atencion/secciones/RecetaSection";
 import SeccionProcedimientos from "@/components/veterinario/atencion/secciones/ProcedimientosSection";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 
 // Navegación - ACTUALIZADA sin Seguimiento y Observaciones
