@@ -61,6 +61,34 @@ export interface RespuestaProductos {
   totalPaginas: number;
 }
 
+// ✅ HELPER: Limpiar strings vacíos y campos innecesarios
+function limpiarPayload(data: any): any {
+  const limpio: any = {};
+
+  for (const key in data) {
+    const value = data[key];
+
+    // Omitir strings vacíos, null, undefined
+    if (value === '' || value === null || value === undefined) {
+      continue;
+    }
+
+    limpio[key] = value;
+  }
+
+  // Si NO es medicamento, eliminar campos de medicamento
+  if (limpio.categoria && limpio.categoria !== 'medicamento') {
+    delete limpio.tipoMedicamento;
+    delete limpio.principioActivo;
+    delete limpio.concentracion;
+    delete limpio.formaFarmaceutica;
+    delete limpio.viaAdministracion;
+    delete limpio.requiereReceta;
+  }
+
+  return limpio;
+}
+
 export const productosApi = {
   // Obtener todos los productos
   obtenerTodos: async (filtros?: FiltrosProductos): Promise<RespuestaProductos> => {
@@ -93,13 +121,21 @@ export const productosApi = {
 
   // Crear producto
   crear: async (dto: CrearProductoDto): Promise<Producto> => {
-    const res = await apiClient.post('/inventario/productos', dto);
+    // ✅ Limpiar payload ANTES de enviar
+    const payload = limpiarPayload(dto);
+    console.log('📤 Payload limpio enviado:', payload);
+
+    const res = await apiClient.post('/inventario/productos', payload);
     return res.data;
   },
 
   // Actualizar producto
   actualizar: async (id: string, dto: Partial<CrearProductoDto>): Promise<Producto> => {
-    const res = await apiClient.patch(`/inventario/productos/${id}`, dto);
+    // ✅ Limpiar payload ANTES de enviar
+    const payload = limpiarPayload(dto);
+    console.log('📤 Payload limpio enviado:', payload);
+
+    const res = await apiClient.patch(`/inventario/productos/${id}`, payload);
     return res.data;
   },
 

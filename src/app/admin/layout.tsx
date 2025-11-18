@@ -8,25 +8,36 @@ import {
   Users,
   Settings,
   Package,
+  Warehouse,
+  History,
   Menu,
   X,
+  ChevronDown,
 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { logout, isAuthenticated, loading, perfil } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [inventarioExpanded, setInventarioExpanded] = useState(false);
 
   useEffect(() => {
     if (!loading && !isAuthenticated) {
       router.push("/");
     }
   }, [loading, isAuthenticated, router]);
+
+  // Auto-expandir inventario si estamos en esa ruta
+  useEffect(() => {
+    if (pathname.startsWith("/inventario")) {
+      setInventarioExpanded(true);
+    }
+  }, [pathname]);
 
   if (loading) {
     return (
@@ -52,8 +63,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     },
     {
       label: "Inventario",
-      href: "/inventario/productos",
       icon: Package,
+      isExpandable: true,
+      subItems: [
+        {
+          label: "Productos",
+          href: "/inventario/productos",
+          icon: Package,
+        },
+        {
+          label: "Stock",
+          href: "/inventario/stock",
+          icon: Warehouse,
+        },
+        {
+          label: "Historial",
+          href: "/inventario/stock/historial",
+          icon: History,
+        },
+      ],
     },
     {
       label: "Configuración",
@@ -61,6 +89,76 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       icon: Settings,
     },
   ];
+
+  const NavItem = ({ item, isMobile = false }: { item: any; isMobile?: boolean }) => {
+    const Icon = item.icon;
+    const isActive = item.href && pathname.startsWith(item.href);
+    const hasSubItems = item.isExpandable && item.subItems;
+
+    if (hasSubItems) {
+      return (
+        <div>
+          <button
+            onClick={() => setInventarioExpanded(!inventarioExpanded)}
+            className={cn(
+              "flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+              "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+            )}
+          >
+            <div className="flex items-center gap-3">
+              <Icon className="h-5 w-5" />
+              {item.label}
+            </div>
+            <ChevronDown
+              className={cn("h-4 w-4 transition-transform", inventarioExpanded && "rotate-180")}
+            />
+          </button>
+
+          {inventarioExpanded && (
+            <div className="ml-4 mt-1 space-y-1 border-l-2 border-border pl-4">
+              {item.subItems.map((subItem: any) => {
+                const SubIcon = subItem.icon;
+                const isSubActive = pathname.startsWith(subItem.href);
+
+                return (
+                  <Link
+                    key={subItem.href}
+                    href={subItem.href}
+                    onClick={() => isMobile && setSidebarOpen(false)}
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                      isSubActive
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                    )}
+                  >
+                    <SubIcon className="h-4 w-4" />
+                    {subItem.label}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <Link
+        href={item.href}
+        onClick={() => isMobile && setSidebarOpen(false)}
+        className={cn(
+          "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+          isActive
+            ? "bg-primary text-primary-foreground shadow-sm"
+            : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+        )}
+      >
+        <Icon className="h-5 w-5" />
+        {item.label}
+      </Link>
+    );
+  };
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -76,26 +174,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Navegación */}
         <nav className="flex-1 p-4 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname.startsWith(item.href);
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
-                  isActive
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                )}
-              >
-                <Icon className="h-5 w-5" />
-                {item.label}
-              </Link>
-            );
-          })}
+          {navItems.map((item) => (
+            <NavItem key={item.label} item={item} />
+          ))}
         </nav>
 
         {/* Logout Button */}
@@ -139,27 +220,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
             {/* Navegación */}
             <nav className="flex-1 p-4 space-y-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname.startsWith(item.href);
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setSidebarOpen(false)}
-                    className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
-                      isActive
-                        ? "bg-primary text-primary-foreground shadow-sm"
-                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                    )}
-                  >
-                    <Icon className="h-5 w-5" />
-                    {item.label}
-                  </Link>
-                );
-              })}
+              {navItems.map((item) => (
+                <NavItem key={item.label} item={item} isMobile />
+              ))}
             </nav>
 
             {/* Logout Button */}
@@ -190,7 +253,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </button>
 
             {/* Título */}
-            <h1 className="text-xl font-semibold hidden lg:block">Panel de Administración</h1>
+            <h1 className="text-xl font-semibold hidden lg:block">
+              {pathname.startsWith("/inventario") ? "Inventario" : "Panel de Administración"}
+            </h1>
 
             {/* Spacer en mobile */}
             <div className="lg:hidden"></div>

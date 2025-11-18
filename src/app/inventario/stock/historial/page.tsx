@@ -1,56 +1,51 @@
-// src/app/inventario/stock/historial/page.tsx
-'use client';
+// src/app/inventario/stock/historial/HistorialClient.tsx
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Calendar, Filter } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Calendar, Filter } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Paginacion } from '@/components/inventario/shared/Paginacion';
-import { TablaMovimientos } from '@/components/inventario/bodega/TablaMovimientos';
-import { useMovimientos } from '@/hooks/inventario/use-movimientos';
+} from "@/components/ui/select";
+import { Paginacion } from "@/components/inventario/shared/Paginacion";
+import { TablaMovimientos } from "@/components/inventario/bodega/TablaMovimientos";
+import { useMovimientos } from "@/hooks/inventario/use-movimientos";
 import {
   LABELS_TIPO_MOVIMIENTO,
   LABELS_ORIGEN_DESTINO,
+  type FiltrosMovimientos,
   TipoMovimiento,
   OrigenDestino,
-  type FiltrosMovimientos,
-} from '@/constants/inventario-stock';
+} from "@/constants/inventario-stock";
 
-export default function HistorialPage() {
+interface Props {
+  initialProductoId?: string | undefined;
+}
+
+export default function HistorialClient({ initialProductoId }: Props) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const productoIdParam = searchParams.get('productoId');
 
   // Estado de filtros
   const [filtros, setFiltros] = useState<FiltrosMovimientos>({
-    productoId: productoIdParam || undefined,
+    productoId: initialProductoId || undefined,
     tipo: undefined,
     origen: undefined,
     destino: undefined,
-    fechaDesde: '',
-    fechaHasta: '',
+    fechaDesde: "",
+    fechaHasta: "",
     pagina: 1,
     limite: 20,
   });
 
-  const {
-    movimientos,
-    loading,
-    total,
-    pagina,
-    totalPaginas,
-    obtenerTodos,
-  } = useMovimientos();
+  const { movimientos, loading, total, pagina, totalPaginas, obtenerTodos } = useMovimientos();
 
   // Cargar movimientos cuando cambian filtros
   useEffect(() => {
@@ -59,28 +54,29 @@ export default function HistorialPage() {
 
   // Handlers
   const handleFiltrosChange = (nuevosFiltros: Partial<FiltrosMovimientos>) => {
-    setFiltros(prev => ({
+    setFiltros((prev) => ({
       ...prev,
       ...nuevosFiltros,
-      pagina: 1, // Reset página al cambiar filtros
+      pagina: 1,
     }));
   };
 
   const handlePaginaChange = (nuevaPagina: number) => {
-    setFiltros(prev => ({ ...prev, pagina: nuevaPagina }));
+    setFiltros((prev) => ({ ...prev, pagina: nuevaPagina }));
   };
 
   const handleLimiteChange = (nuevoLimite: number) => {
-    setFiltros(prev => ({ ...prev, limite: nuevoLimite, pagina: 1 }));
+    setFiltros((prev) => ({ ...prev, limite: nuevoLimite, pagina: 1 }));
   };
 
   const handleLimpiarFiltros = () => {
     setFiltros({
+      productoId: undefined,
       tipo: undefined,
       origen: undefined,
       destino: undefined,
-      fechaDesde: '',
-      fechaHasta: '',
+      fechaDesde: "",
+      fechaHasta: "",
       pagina: 1,
       limite: 20,
     });
@@ -90,17 +86,11 @@ export default function HistorialPage() {
     <div className="container mx-auto py-6 space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => router.back()}
-        >
+        <Button variant="ghost" size="icon" onClick={() => router.back()}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Historial de Movimientos
-          </h1>
+          <h1 className="text-3xl font-bold tracking-tight">Historial de Movimientos</h1>
           <p className="text-muted-foreground">
             Registro completo de entradas y salidas de inventario
           </p>
@@ -116,15 +106,9 @@ export default function HistorialPage() {
                 <Filter className="h-5 w-5" />
                 Filtros
               </CardTitle>
-              <CardDescription>
-                Personaliza la búsqueda de movimientos
-              </CardDescription>
+              <CardDescription>Personaliza la búsqueda de movimientos</CardDescription>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleLimpiarFiltros}
-            >
+            <Button variant="outline" size="sm" onClick={handleLimpiarFiltros}>
               Limpiar Filtros
             </Button>
           </div>
@@ -135,10 +119,10 @@ export default function HistorialPage() {
             <div className="space-y-2">
               <Label htmlFor="tipo">Tipo de Movimiento</Label>
               <Select
-                value={filtros.tipo || 'todos'}
+                value={filtros.tipo || "todos"}
                 onValueChange={(value) =>
                   handleFiltrosChange({
-                    tipo: value === 'todos' ? undefined : (value as TipoMovimiento),
+                    tipo: value === "todos" ? undefined : (value as TipoMovimiento),
                   })
                 }
               >
@@ -160,10 +144,10 @@ export default function HistorialPage() {
             <div className="space-y-2">
               <Label htmlFor="origen">Origen</Label>
               <Select
-                value={filtros.origen || 'todos'}
+                value={filtros.origen || "todos"}
                 onValueChange={(value) =>
                   handleFiltrosChange({
-                    origen: value === 'todos' ? undefined : (value as OrigenDestino),
+                    origen: value === "todos" ? undefined : (value as OrigenDestino),
                   })
                 }
               >
@@ -185,10 +169,10 @@ export default function HistorialPage() {
             <div className="space-y-2">
               <Label htmlFor="destino">Destino</Label>
               <Select
-                value={filtros.destino || 'todos'}
+                value={filtros.destino || "todos"}
                 onValueChange={(value) =>
                   handleFiltrosChange({
-                    destino: value === 'todos' ? undefined : (value as OrigenDestino),
+                    destino: value === "todos" ? undefined : (value as OrigenDestino),
                   })
                 }
               >
@@ -212,18 +196,14 @@ export default function HistorialPage() {
               <div className="flex gap-2">
                 <Input
                   type="date"
-                  value={filtros.fechaDesde || ''}
-                  onChange={(e) =>
-                    handleFiltrosChange({ fechaDesde: e.target.value })
-                  }
+                  value={filtros.fechaDesde || ""}
+                  onChange={(e) => handleFiltrosChange({ fechaDesde: e.target.value })}
                   placeholder="Desde"
                 />
                 <Input
                   type="date"
-                  value={filtros.fechaHasta || ''}
-                  onChange={(e) =>
-                    handleFiltrosChange({ fechaHasta: e.target.value })
-                  }
+                  value={filtros.fechaHasta || ""}
+                  onChange={(e) => handleFiltrosChange({ fechaHasta: e.target.value })}
                   placeholder="Hasta"
                 />
               </div>
@@ -240,14 +220,14 @@ export default function HistorialPage() {
             Historial
           </CardTitle>
           <CardDescription>
-            {total} movimiento{total !== 1 ? 's' : ''} registrado{total !== 1 ? 's' : ''}
+            {total} movimiento{total !== 1 ? "s" : ""} registrado{total !== 1 ? "s" : ""}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <TablaMovimientos
             movimientos={movimientos}
             loading={loading}
-            showProducto={!productoIdParam}
+            showProducto={!initialProductoId}
           />
 
           {/* Paginación */}
