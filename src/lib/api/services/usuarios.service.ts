@@ -1,69 +1,61 @@
+// frontend/src/lib/api/services/usuarios.service.ts
 import apiClient from '../config';
-import type { Usuario, CrearUsuarioDto, ActualizarUsuarioDto } from '@/constants/usuario';
 
-export const UsuariosApiService = {
-  /**
-   * Obtener todos los usuarios (solo admin)
-   */
-  async getAll(): Promise<Usuario[]> {
-    const res = await apiClient.get('/admin/usuarios');
-    return res.data;
-  },
+export interface CreateUsuarioDto {
+  correo: string;
+  password: string;
+  rol: 'admin' | 'veterinario' | 'secretaria';
+}
 
-  /**
-   * Obtener un usuario por ID
-   */
-  async getById(id: string): Promise<Usuario> {
-    const res = await apiClient.get(`/admin/usuarios/${id}`);
-    return res.data;
-  },
+export interface UpdateUsuarioDto {
+  correo?: string;
+  rol?: 'admin' | 'veterinario' | 'secretaria';
+}
 
-  /**
-   * Crear un nuevo usuario
-   * Si es admin, usa /admin/usuarios, si no usa /usuarios
-   */
-  async create(data: CrearUsuarioDto): Promise<Usuario> {
-    const endpoint = data.rol === 'admin' ? '/admin/usuarios' : '/usuarios';
-    const res = await apiClient.post(endpoint, data);
-    return res.data;
-  },
+export interface Usuario {
+  id: string;
+  correo: string;
+  rol: string;
+  activo: boolean;
+  creado_en: string;
+  actualizado_en: string;
+}
 
-  /**
-   * Actualizar un usuario existente
-   */
-  async update(id: string, data: ActualizarUsuarioDto): Promise<Usuario> {
-    const res = await apiClient.patch(`/admin/usuarios/${id}`, data);
-    return res.data;
-  },
+export class UsuariosApiService {
+  private static readonly BASE_PATH = '/usuarios';
 
-  /**
-   * Activar/Desactivar un usuario
-   */
-  async toggleActive(id: string): Promise<Usuario> {
-    const res = await apiClient.patch(`/admin/usuarios/${id}/estado`);
-    return res.data;
-  },
+  // Obtener todos los usuarios
+  static async getAll(): Promise<Usuario[]> {
+    const response = await apiClient.get(this.BASE_PATH);
+    return response.data;
+  }
 
-  /**
-   * Eliminar un usuario
-   */
-  async remove(id: string): Promise<void> {
-    await apiClient.delete(`/admin/usuarios/${id}`);
-  },
+  // Obtener usuario por ID
+  static async getById(id: string): Promise<Usuario> {
+    const response = await apiClient.get(`${this.BASE_PATH}/${id}`);
+    return response.data;
+  }
 
-  /**
-   * Obtener usuarios por rol
-   */
-  async getByRol(rol: Usuario['rol']): Promise<Usuario[]> {
-    const res = await apiClient.get(`/admin/usuarios?rol=${rol}`);
-    return res.data;
-  },
+  // Crear usuario
+  static async create(data: CreateUsuarioDto): Promise<Usuario> {
+    const response = await apiClient.post(this.BASE_PATH, data);
+    return response.data;
+  }
 
-  /**
-   * Obtener solo veterinarios activos (útil para asignar atenciones)
-   */
-  async getVeterinariosActivos(): Promise<Usuario[]> {
-    const res = await apiClient.get('/admin/usuarios?rol=veterinario&activo=true');
-    return res.data;
-  },
-};
+  // Actualizar usuario
+  static async update(id: string, data: UpdateUsuarioDto): Promise<Usuario> {
+    const response = await apiClient.put(`${this.BASE_PATH}/${id}`, data);
+    return response.data;
+  }
+
+  // Toggle activo/inactivo
+  static async toggleActive(id: string): Promise<Usuario> {
+    const response = await apiClient.patch(`${this.BASE_PATH}/${id}/toggle-active`);
+    return response.data;
+  }
+
+  // Eliminar usuario (si tienes este endpoint)
+  static async delete(id: string): Promise<void> {
+    await apiClient.delete(`${this.BASE_PATH}/${id}`);
+  }
+}
